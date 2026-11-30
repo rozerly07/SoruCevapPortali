@@ -1,0 +1,93 @@
+@model List<User>
+@{
+    ViewData["Title"] = "Kullanıcılar";
+    int currentUserId = (int)ViewBag.CurrentUserId;
+}
+
+<h3 class="mb-3">Kullanıcı Yönetimi</h3>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>#</th>
+                    <th>Ad Soyad</th>
+                    <th>Kullanıcı Adı</th>
+                    <th>E-posta</th>
+                    <th>Kayıt Tarihi</th>
+                    <th>Rol</th>
+                    <th>Durum</th>
+                    <th class="text-end">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var u in Model)
+                {
+                    bool isMe = u.Id == currentUserId;
+                    <tr>
+                        <td>@u.Id</td>
+                        <td>@u.FullName @if (isMe) { <span class="badge bg-dark">Siz</span> }</td>
+                        <td>@u.UserName</td>
+                        <td>@u.Email</td>
+                        <td>@u.CreatedAt.ToString("dd.MM.yyyy")</td>
+                        <td>
+                            <span class="badge @(u.Role == "Admin" ? "bg-danger" : "bg-primary")">@u.Role</span>
+                        </td>
+                        <td>
+                            <span id="user-status-@u.Id" class="badge @(u.IsActive ? "bg-success" : "bg-secondary")">
+                                @(u.IsActive ? "Aktif" : "Pasif")
+                            </span>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            @if (!isMe)
+                            {
+                                <button type="button" class="btn btn-sm btn-outline-warning toggle-user" data-id="@u.Id">
+                                    <i class="bi bi-person-slash"></i> Aktif/Pasif
+                                </button>
+
+                                <form asp-action="ChangeRole" method="post" class="d-inline">
+                                    <input type="hidden" name="id" value="@u.Id" />
+                                    <input type="hidden" name="role" value="@(u.Role == "Admin" ? "User" : "Admin")" />
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                        @(u.Role == "Admin" ? "Kullanıcı Yap" : "Admin Yap")
+                                    </button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // ===== AJAX ile kullanıcıyı aktif / pasif yapma =====
+        $('.toggle-user').on('click', function () {
+            var id = $(this).data('id');
+
+            $.ajax({
+                url: '@Url.Action("ToggleActive", "User", new { area = "Admin" })/' + id,
+                type: 'POST',
+                headers: { 'RequestVerificationToken': antiForgeryToken },
+                success: function (result) {
+                    if (result.success) {
+                        var badge = $('#user-status-' + id);
+                        if (result.isActive) {
+                            badge.removeClass('bg-secondary').addClass('bg-success').text('Aktif');
+                        } else {
+                            badge.removeClass('bg-success').addClass('bg-secondary').text('Pasif');
+                        }
+                    } else {
+                        alert(result.message);
+                    }
+                },
+                error: function () {
+                    alert('İşlem sırasında bir hata oluştu.');
+                }
+            });
+        });
+    </script>
+}

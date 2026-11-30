@@ -1,0 +1,76 @@
+@model List<Answer>
+@{
+    ViewData["Title"] = "Cevaplar";
+}
+
+<h3 class="mb-3">Cevap Yönetimi</h3>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>#</th>
+                    <th>Cevap</th>
+                    <th>Soru</th>
+                    <th>Yazan</th>
+                    <th>Tarih</th>
+                    <th class="text-end">İşlem</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var a in Model)
+                {
+                    <tr id="answer-row-@a.Id">
+                        <td>@a.Id</td>
+                        <td style="max-width: 400px;">
+                            @(a.Content.Length > 100 ? a.Content.Substring(0, 100) + "..." : a.Content)
+                            @if (a.IsAccepted)
+                            {
+                                <span class="badge bg-success">En iyi</span>
+                            }
+                        </td>
+                        <td>
+                            <a asp-area="" asp-controller="Question" asp-action="Detail" asp-route-id="@a.QuestionId" target="_blank">@a.Question.Title</a>
+                        </td>
+                        <td>@a.User.UserName</td>
+                        <td>@a.CreatedAt.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td class="text-end">
+                            <button type="button" class="btn btn-sm btn-outline-danger delete-answer" data-id="@a.Id">
+                                <i class="bi bi-trash"></i> Sil
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // ===== AJAX ile cevap silme =====
+        $('.delete-answer').on('click', function () {
+            var id = $(this).data('id');
+            if (!confirm('Bu cevap silinsin mi?')) {
+                return;
+            }
+
+            $.ajax({
+                url: '@Url.Action("Delete", "Answer", new { area = "Admin" })/' + id,
+                type: 'POST',
+                headers: { 'RequestVerificationToken': antiForgeryToken },
+                success: function (result) {
+                    if (result.success) {
+                        $('#answer-row-' + id).fadeOut(300, function () { $(this).remove(); });
+                    } else {
+                        alert(result.message);
+                    }
+                },
+                error: function () {
+                    alert('İşlem sırasında bir hata oluştu.');
+                }
+            });
+        });
+    </script>
+}

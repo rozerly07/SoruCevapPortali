@@ -1,0 +1,61 @@
+/* Genel site stilleri (Bootstrap'in üzerine küçük eklemeler) */
+body {
+    background-color: #f5f7fa;
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+/* Kullanıcının yazdığı satır sonlarını koru */
+.content-text {
+    white-space: pre-line;
+}
+
+.question-card {
+    transition: box-shadow .2s;
+}
+
+.question-card:hover {
+    box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .1) !important;
+}
+
+.stats-box {
+    min-width: 90px;
+}
+
+.stat {
+    border: 1px solid #dee2e6;
+    border-radius: .375rem;
+    padding: .25rem;
+    color: #6c757d;
+}
+
+.stat-accepted {
+    background-color: #198754;
+    border-color: #198754;
+    color: #fff;
+}
+
+.vote-box {
+    min-width: 50px;
+}
+
+/* ---- Admin paneli ---- */
+.admin-sidebar {
+    min-height: 100vh;
+    width: 240px;
+}
+
+.admin-sidebar .nav-link {
+    color: rgba(255, 255, 255, .75);
+    border-radius: .375rem;
+}
+
+.admin-sidebar .nav-link:hover,
+.admin-sidebar .nav-link.active {
+    color: #fff;
+    background-color: rgba(255, 255, 255, .1);
+}
+
+.stat-card .icon {
+    font-size: 2.2rem;
+    opacity: .6;
+}

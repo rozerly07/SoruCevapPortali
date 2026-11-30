@@ -1,0 +1,86 @@
+@model HomeIndexViewModel
+@{
+    ViewData["Title"] = "Sorular";
+}
+
+<div class="row g-4">
+    <!-- Sol: Kategoriler -->
+    <div class="col-lg-3">
+        <div class="card shadow-sm">
+            <div class="card-header fw-semibold"><i class="bi bi-tags"></i> Kategoriler</div>
+            <div class="list-group list-group-flush">
+                <a asp-action="Index" class="list-group-item list-group-item-action @(Model.CategoryId == null ? "active" : "")">
+                    Tümü
+                </a>
+                @foreach (var category in Model.Categories)
+                {
+                    <a asp-action="Index" asp-route-categoryId="@category.Id"
+                       class="list-group-item list-group-item-action @(Model.CategoryId == category.Id ? "active" : "")">
+                        @category.Name
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Sağ: Arama ve soru listesi -->
+    <div class="col-lg-9">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+            <h4 class="mb-0">Son Sorular <span class="badge bg-secondary">@Model.Questions.Count</span></h4>
+            <a asp-controller="Question" asp-action="Create" class="btn btn-primary">
+                <i class="bi bi-plus-lg"></i> Soru Sor
+            </a>
+        </div>
+
+        <!-- GET formu: arama kelimesi adres çubuğuna ?search=... olarak eklenir -->
+        <form asp-action="Index" method="get" class="mb-3">
+            <input type="hidden" name="categoryId" value="@Model.CategoryId" />
+            <div class="input-group">
+                <input type="text" name="search" value="@Model.Search" class="form-control" placeholder="Soru ara..." />
+                <button class="btn btn-outline-primary" type="submit"><i class="bi bi-search"></i> Ara</button>
+            </div>
+        </form>
+
+        @if (!Model.Questions.Any())
+        {
+            <div class="alert alert-info">Gösterilecek soru bulunamadı.</div>
+        }
+
+        @foreach (var question in Model.Questions)
+        {
+            bool hasAccepted = question.Answers.Any(a => a.IsAccepted);
+            <div class="card question-card shadow-sm mb-3">
+                <div class="card-body d-flex gap-3">
+                    <!-- İstatistik kutuları -->
+                    <div class="text-center stats-box d-none d-sm-block">
+                        <div class="stat @(hasAccepted ? "stat-accepted" : "")">
+                            <div class="fw-bold">@question.Answers.Count</div>
+                            <small>cevap</small>
+                        </div>
+                        <div class="stat mt-2">
+                            <div class="fw-bold">@question.ViewCount</div>
+                            <small>görüntülenme</small>
+                        </div>
+                    </div>
+                    <div class="flex-grow-1">
+                        <h5 class="card-title mb-1">
+                            <a asp-controller="Question" asp-action="Detail" asp-route-id="@question.Id" class="text-decoration-none">
+                                @question.Title
+                            </a>
+                        </h5>
+                        <p class="text-muted mb-2 small">
+                            @(question.Content.Length > 160 ? question.Content.Substring(0, 160) + "..." : question.Content)
+                        </p>
+                        <div class="small">
+                            <span class="badge bg-info text-dark">@question.Category.Name</span>
+                            <span class="text-muted ms-2">
+                                <i class="bi bi-person"></i> @question.User.FullName
+                                &middot; <i class="bi bi-clock"></i> @question.CreatedAt.ToString("dd.MM.yyyy HH:mm")
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

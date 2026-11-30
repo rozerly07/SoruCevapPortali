@@ -1,0 +1,10 @@
+## Visual Studio / .NET derleme çıktıları (GitHub'a yüklenmez)
+.vs/
+bin/
+obj/
+*.user
+*.suo
+*.userprefs
+*.log
+TestResults/
+packages/

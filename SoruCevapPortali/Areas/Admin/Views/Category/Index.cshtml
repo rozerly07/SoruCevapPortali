@@ -1,0 +1,87 @@
+@model List<Category>
+@{
+    ViewData["Title"] = "Kategoriler";
+    var questionCounts = (Dictionary<int, int>)ViewBag.QuestionCounts;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">Kategoriler</h3>
+    <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Yeni Kategori</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>#</th>
+                    <th>Ad</th>
+                    <th>Açıklama</th>
+                    <th class="text-center">Soru Sayısı</th>
+                    <th>Durum</th>
+                    <th class="text-end">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var category in Model)
+                {
+                    <tr id="category-row-@category.Id">
+                        <td>@category.Id</td>
+                        <td class="fw-semibold">@category.Name</td>
+                        <td class="text-muted">@category.Description</td>
+                        <td class="text-center">@questionCounts[category.Id]</td>
+                        <td>
+                            @if (category.IsActive)
+                            {
+                                <span class="badge bg-success">Aktif</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Pasif</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <a asp-action="Edit" asp-route-id="@category.Id" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-pencil"></i> Düzenle
+                            </a>
+                            <button type="button" class="btn btn-sm btn-outline-danger delete-category" data-id="@category.Id" data-name="@category.Name">
+                                <i class="bi bi-trash"></i> Sil
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // ===== AJAX ile kategori silme =====
+        $('.delete-category').on('click', function () {
+            var id = $(this).data('id');
+            var name = $(this).data('name');
+
+            if (!confirm('"' + name + '" kategorisi silinsin mi?')) {
+                return;
+            }
+
+            $.ajax({
+                url: '@Url.Action("Delete", "Category", new { area = "Admin" })/' + id,
+                type: 'POST',
+                headers: { 'RequestVerificationToken': antiForgeryToken },
+                success: function (result) {
+                    if (result.success) {
+                        // Satırı sayfadan kaldır (sayfa yenilenmeden)
+                        $('#category-row-' + id).fadeOut(300, function () { $(this).remove(); });
+                    } else {
+                        alert(result.message);
+                    }
+                },
+                error: function () {
+                    alert('İşlem sırasında bir hata oluştu.');
+                }
+            });
+        });
+    </script>
+}
