@@ -183,6 +183,7 @@ public class QuestionController : Controller
     // POST: /Question/Vote/5
     // Sayfa yenilenmeden JavaScript ile çağrılır; HTML yerine JSON döner.
     // Oy varsa geri alır, yoksa ekler (toggle).
+    // hocanın istediği rol kısmı nerde?
     [Authorize]
     [HttpPost]
     [ValidateAntiForgeryToken]
