@@ -1,0 +1,157 @@
+@model QuestionModel
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = Model.Title;
+    bool isOwner = (bool)ViewBag.IsOwner;
+    bool isLoggedIn = User.Identity != null && User.Identity.IsAuthenticated;
+}
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <h3 class="card-title">@Model.Title</h3>
+        <div class="small text-muted mb-3">
+            <span class="badge bg-info text-dark">@Model.CategoryName</span>
+            <span class="ms-2"><i class="fas fa-user"></i> @Model.UserFullName</span>
+            <span class="ms-2"><i class="fas fa-clock"></i> @Model.Created.ToString("dd.MM.yyyy HH:mm")</span>
+            <span class="ms-2"><i class="fas fa-eye"></i> @Model.ViewCount görüntülenme</span>
+        </div>
+        <p class="content-text">@Model.Content</p>
+    </div>
+</div>
+
+<h5>Cevaplar <span class="badge bg-secondary" id="answerCount">0</span></h5>
+<div id="answerList" class="mb-4"></div>
+
+<div class="card shadow-sm">
+    <div class="card-header">Cevabınız</div>
+    <div class="card-body">
+        @if (isLoggedIn)
+        {
+            <input type="hidden" id="txtQuestionId" value="@Model.Id" />
+            <textarea id="txtContent" rows="4" class="form-control mb-2" placeholder="Cevabınızı yazın..."></textarea>
+            <button class="btn btn-primary" id="btnKaydet">Cevap Gönder</button>
+            <span id="spResult" class="ms-2"></span>
+        }
+        else
+        {
+            <p class="mb-0">Cevap yazmak için <a asp-controller="Home" asp-action="Login">giriş yapın</a> veya <a asp-controller="Home" asp-action="Register">kayıt olun</a>.</p>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            var questionId = @Model.Id;
+            var isOwner = @(isOwner ? "true" : "false");
+            var isLoggedIn = @(isLoggedIn ? "true" : "false");
+
+            GetList();
+
+            function GetList() {
+                $.ajax({
+                    url: "/Answer/List/" + questionId,
+                    method: "Get",
+                    data: "",
+                    success: function (d) {
+                        DataToList(d);
+                    },
+                    error: function () {
+                        $("#answerList").html('<div class="alert alert-danger">Cevaplar yüklenemedi.</div>');
+                    }
+                });
+            }
+
+            function DataToList(data) {
+                $("#answerList").empty();
+                $("#answerCount").html(data.length);
+
+                if (data.length == 0) {
+                    $("#answerList").append('<div class="alert alert-light">Henüz cevap yok. İlk cevabı siz yazın!</div>');
+                    return;
+                }
+
+                var rows = "";
+                $.each(data, function (i, item) {
+                    var tarih = new Date(item.created).toLocaleString("tr-TR");
+                    rows += '<div class="card shadow-sm mb-2 ' + (item.isAccepted ? 'border-success border-2' : '') + '">';
+                    rows += '<div class="card-body d-flex gap-3">';
+
+                    rows += '<div class="text-center" style="min-width:50px;">';
+                    if (isLoggedIn && !item.isMine) {
+                        rows += '<button class="btn btn-sm btnVote ' + (item.isVoted ? 'btn-success' : 'btn-outline-success') + '" data-id="' + item.id + '" title="Faydalı">';
+                        rows += '<i class="fas fa-thumbs-up"></i></button>';
+                    } else {
+                        rows += '<i class="fas fa-thumbs-up text-success"></i>';
+                    }
+                    rows += '<div class="fw-bold mt-1">' + item.voteCount + '</div>';
+                    rows += '</div>';
+
+                    rows += '<div class="flex-grow-1">';
+                    if (item.isAccepted) {
+                        rows += '<span class="badge bg-success mb-2"><i class="fas fa-check"></i> En İyi Cevap</span>';
+                    }
+                    rows += '<p class="content-text mb-2">' + $("<div>").text(item.content).html() + '</p>';
+                    rows += '<div class="small text-muted"><i class="fas fa-user"></i> ' + item.userFullName + ' &middot; ' + tarih;
+                    if (isOwner && !item.isAccepted) {
+                        rows += ' <button class="btn btn-sm btn-outline-success ms-2 btnAccept" data-id="' + item.id + '">En iyi cevap seç</button>';
+                    }
+                    rows += '</div></div></div></div>';
+                });
+                $("#answerList").append(rows);
+            }
+
+            $("#btnKaydet").click(function () {
+                var answer = {
+                    QuestionId: $("#txtQuestionId").val(),
+                    Content: $("#txtContent").val()
+                }
+
+                $.ajax({
+                    url: "/Answer/Add",
+                    method: "Post",
+                    data: answer,
+                    success: function (d) {
+                        $("#spResult").html(d.message).removeClass().addClass(d.status ? "text-success" : "text-danger");
+                        if (d.status) {
+                            $("#txtContent").val("");
+                            GetList();
+                        }
+                    },
+                    error: function () { }
+                });
+            });
+
+            $(document).on("click", ".btnAccept", function () {
+                var id = $(this).attr("data-id");
+                $.ajax({
+                    url: "/Answer/Accept/" + id,
+                    method: "Post",
+                    data: "",
+                    success: function (d) {
+                        GetList();
+                    },
+                    error: function () { }
+                });
+            });
+
+            $(document).on("click", ".btnVote", function () {
+                var id = $(this).attr("data-id");
+                $.ajax({
+                    url: "/Answer/Vote/" + id,
+                    method: "Post",
+                    data: "",
+                    success: function (d) {
+                        if (d.status) {
+                            GetList();
+                        } else {
+                            alert(d.message);
+                        }
+                    },
+                    error: function () { }
+                });
+            });
+
+        });
+    </script>
+}

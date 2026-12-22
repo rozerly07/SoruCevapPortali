@@ -1,0 +1,9 @@
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Yetkisiz Erişim";
+}
+
+<div class="alert alert-danger col-md-6">
+    <i class="fas fa-lock"></i> Bu Alana Girmeye Yetkiniz Yoktur!
+</div>
+<a asp-controller="Site" asp-action="Index" class="btn btn-primary">Ana Sayfaya Dön</a>

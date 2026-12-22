@@ -1,0 +1,40 @@
+@model QuestionModel
+
+<div class="row">
+	<div class="col-md-8">
+		<div class="card">
+			<div class="card-header"><h3>Soru Güncelle</h3></div>
+			<div class="card-body">
+				<form asp-action="Update" method="post">
+					<input asp-for="Id" type="hidden" />
+					<div class="mb-3">
+						<label asp-for="Title"></label>
+						<input asp-for="Title" class="form-control" />
+						<span class="text-danger" asp-validation-for="Title"></span>
+					</div>
+					<div class="mb-3">
+						<label asp-for="CategoryId"></label>
+						<select asp-for="CategoryId" asp-items="ViewBag.Categories" class="form-control"></select>
+					</div>
+					<div class="mb-3">
+						<label asp-for="Content"></label>
+						<textarea asp-for="Content" rows="6" class="form-control"></textarea>
+						<span class="text-danger" asp-validation-for="Content"></span>
+					</div>
+					<div class="mb-3">
+						<input asp-for="IsActive" class="form-check-inline" />
+						<label asp-for="IsActive"></label>
+						<small class="text-muted">(Pasif soru sitede görünmez)</small>
+					</div>
+					<div class="mb-3">
+						<input type="submit" value="Kaydet" class="btn btn-outline-primary" />
+						<a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+					</div>
+				</form>
+			</div>
+		</div>
+	</div>
+</div>
+@section Scripts {
+	<partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,58 @@
+@model List<QuestionModel>
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Sorularım";
+}
+
+<div class="card shadow-sm">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h4 class="mb-0">Sorularım</h4>
+        <a asp-action="Ask" class="btn btn-primary btn-sm">Soru Sor</a>
+    </div>
+    <div class="card-body">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Başlık</th>
+                    <th>Kategori</th>
+                    <th>Cevap</th>
+                    <th>Görüntülenme</th>
+                    <th>Tarih</th>
+                    <th>Durumu</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            @if (item.IsActive)
+                            {
+                                <a asp-action="Detail" asp-route-id="@item.Id">@item.Title</a>
+                            }
+                            else
+                            {
+                                @item.Title
+                            }
+                        </td>
+                        <td>@item.CategoryName</td>
+                        <td>@item.AnswerCount</td>
+                        <td>@item.ViewCount</td>
+                        <td>@item.Created.ToString("dd.MM.yyyy")</td>
+                        <td>
+                            @if (item.IsActive)
+                            {
+                                <span class="badge bg-success">Yayında</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Yönetici Tarafından Gizlendi</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="card-footer">Toplam Soru Sayısı : @Model.Count</div>
+</div>

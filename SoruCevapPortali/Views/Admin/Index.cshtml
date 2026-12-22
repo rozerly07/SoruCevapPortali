@@ -1,0 +1,145 @@
+@model List<QuestionModel>
+
+<h1 class="h3 mb-4 text-gray-800">Yönetim Paneli</h1>
+
+<div class="row">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-primary shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                            <a asp-controller="Category" asp-action="Index">Aktif Kategoriler</a>
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800" id="catCount">@ViewBag.CategoryCount</div>
+                    </div>
+                    <div class="col-auto"><i class="fas fa-list fa-2x text-gray-300"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-success shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                            <a asp-controller="Question" asp-action="Index">Aktif Sorular</a>
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800" id="questionCount">@ViewBag.QuestionCount</div>
+                    </div>
+                    <div class="col-auto"><i class="fas fa-question-circle fa-2x text-gray-300"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-warning shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                            <a asp-controller="Answer" asp-action="Index">Cevaplar</a>
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800" id="answerCount">@ViewBag.AnswerCount</div>
+                    </div>
+                    <div class="col-auto"><i class="fas fa-comment-dots fa-2x text-gray-300"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-info shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                            <a asp-controller="User" asp-action="Index">Kullanıcılar</a>
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800" id="userCount">@ViewBag.UserCount</div>
+                    </div>
+                    <div class="col-auto"><i class="fas fa-users fa-2x text-gray-300"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div id="divResult"></div>
+    </div>
+</div>
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Son Eklenen Sorular</h6></div>
+    <div class="card-body">
+        <table class="table table-hover">
+            <thead>
+                <tr><th>Başlık</th><th>Soran</th><th>Tarih</th><th>Durumu</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.Title</td>
+                        <td>@item.UserFullName</td>
+                        <td>@item.Created.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>
+                            @if (item.IsActive)
+                            {
+                                <span class="badge bg-success text-white">Aktif</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger text-white">Pasif</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        var connectionHub = new signalR.HubConnectionBuilder()
+            .withUrl("/general-hub", signalR.HttpTransportType.WebSockets)
+            .configureLogging(signalR.LogLevel.Information)
+            .build();
+
+        function showMessage(text) {
+            $("#divResult")
+                .show()
+                .removeClass()
+                .addClass("alert alert-info")
+                .html(text)
+                .fadeOut(5000);
+        }
+
+        connectionHub.on("onCategoryAdd", (d) => { $("#catCount").html(d); showMessage("Kategori Eklendi"); });
+        connectionHub.on("onCategoryUpdate", (d) => { $("#catCount").html(d); showMessage("Kategori Güncellendi"); });
+        connectionHub.on("onCategoryDelete", (d) => { $("#catCount").html(d); showMessage("Kategori Silindi"); });
+
+        connectionHub.on("onQuestionAdd", (d) => { $("#questionCount").html(d); showMessage("Sitede yeni bir soru soruldu!"); });
+        connectionHub.on("onQuestionUpdate", (d) => { $("#questionCount").html(d); showMessage("Soru Güncellendi"); });
+        connectionHub.on("onQuestionDelete", (d) => { $("#questionCount").html(d); showMessage("Soru Silindi"); });
+
+        connectionHub.on("onAnswerAdd", (d) => { $("#answerCount").html(d); showMessage("Sitede yeni bir cevap yazıldı!"); });
+        connectionHub.on("onAnswerDelete", (d) => { $("#answerCount").html(d); showMessage("Cevap Silindi"); });
+
+        connectionHub.on("onUserAdd", (d) => { $("#userCount").html(d); showMessage("Yeni bir üye kayıt oldu!"); });
+
+        function fullfilled() {
+            console.log("Bağlantı Başarılı");
+        }
+        function rejected() {
+            console.log("Bağlantı Hatalı");
+        }
+        connectionHub.start().then(fullfilled, rejected);
+    </script>
+}

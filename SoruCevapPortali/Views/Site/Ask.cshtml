@@ -1,0 +1,39 @@
+@model QuestionModel
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Soru Sor";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header"><h4 class="mb-0">Soru Sor</h4></div>
+            <div class="card-body">
+                <form asp-action="Ask" method="post">
+                    <div class="mb-3">
+                        <label asp-for="Title"></label>
+                        <input asp-for="Title" class="form-control" />
+                        <span class="text-danger" asp-validation-for="Title"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="CategoryId"></label>
+                        <select asp-for="CategoryId" asp-items="ViewBag.Categories" class="form-control"></select>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Content"></label>
+                        <textarea asp-for="Content" rows="6" class="form-control"></textarea>
+                        <span class="text-danger" asp-validation-for="Content"></span>
+                    </div>
+                    <div class="mb-3">
+                        <input type="submit" value="Yayınla" class="btn btn-outline-primary" />
+                        <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,27 @@
+body {
+    background-color: #f5f7fa;
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+.content-text {
+    white-space: pre-line;
+}
+
+.question-card {
+    transition: box-shadow .2s;
+}
+
+.question-card:hover {
+    box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .1) !important;
+}
+
+.stats-box {
+    min-width: 90px;
+}
+
+.stat {
+    border: 1px solid #dee2e6;
+    border-radius: .375rem;
+    padding: .25rem;
+    color: #6c757d;
+}
